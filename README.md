@@ -69,6 +69,10 @@ Add these as the hook's `args`:
   Two skips are built in: a `repo:` line in `.pre-commit-config.yaml` holding only an https URL
   without `@`, and a `decision-makers:` line in `docs/decisions/*.md`.
 
+  Keep `"` out of an argument. On Windows, prek passes the arguments through a command line where
+  `"` ends a quoted section, so the arguments after it run together (verified with prek 0.5.10). To
+  match the end of a word, use `([^a-z-]|$)` rather than a bracket expression holding `"`.
+
 - `--no-default-skips` turns off the built-in skips.
 - `--no-history-names` stops checking the names from the history.
 
