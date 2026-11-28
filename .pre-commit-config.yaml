@@ -46,6 +46,13 @@ repos:
         pass_filenames: false
         files: ^(\.pre-commit-hooks\.yaml|\.pre-commit-config\.yaml|package\.json|(bin|lib|config)/.+|tests/(markdown|common)\.sh)$
 
+      - id: lint-commit-msg-tests
+        name: lint-commit-msg tests
+        language: system
+        entry: sh tests/lint-commit-msg.sh
+        pass_filenames: false
+        files: ^(\.pre-commit-hooks\.yaml|\.pre-commit-config\.yaml|package\.json|(bin|lib|config)/.+|tests/(lint-commit-msg|common)\.sh)$
+
       - id: sh-scripts-are-posix-tests
         name: sh-scripts-are-posix tests
         language: system
@@ -136,12 +143,12 @@ repos:
         always_run: true
         stages: [manual]
 
-      - id: conventional-commit
-        name: Conventional Commits (commit message)
-        description: >-
-          the first line is `type: summary` or `type(scope): summary`, or
-          Git's own Merge, Revert, fixup! or squash!.
-        language: pygrep
-        entry: '\A((build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([^)]+\))?!?: \S|Merge |Revert "|fixup! |squash! )'
-        args: [--negate, --multiline]
+      # The manifest's lint-commit-msg, as a local hook for the same reason
+      # as the Markdown hooks. Keep the versions in step with package.json;
+      # tests/lint-commit-msg.sh checks them.
+      - id: lint-commit-msg
+        name: lint-commit-msg (commitlint)
+        language: node
+        entry: node bin/lint-commit-msg.js
+        additional_dependencies: ['@commitlint/cli@21.2.4', '@commitlint/config-conventional@21.2.4']
         stages: [commit-msg]

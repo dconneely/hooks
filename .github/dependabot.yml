@@ -23,9 +23,10 @@ updates:
     commit-message:
       prefix: ci
 
-  # Prettier and markdownlint-cli2 in package.json. The local copies in
+  # The Node.js hooks' tools in package.json. The local copies in
   # .pre-commit-config.yaml pin them again, which Dependabot doesn't update:
-  # tests/markdown.sh fails its pull request until they are changed too.
+  # tests/markdown.sh and tests/lint-commit-msg.sh fail its pull request
+  # until they are changed too.
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -35,7 +36,7 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      markdown-tools:
+      node-tools:
         patterns:
           - "*"
     commit-message:

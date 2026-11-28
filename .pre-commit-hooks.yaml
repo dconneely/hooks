@@ -59,6 +59,16 @@
   entry: lint-markdown
   types: [markdown]
 
+# Installed the same way, with commitlint and its Conventional Commits rules
+# at the versions package.json pins
+- id: lint-commit-msg
+  name: lint-commit-msg (commitlint)
+  description: checks the commit message against commitlint's Conventional
+    Commits rules, using this repository's config, not the consumer's.
+  language: node
+  entry: lint-commit-msg
+  stages: [commit-msg]
+
 # ShellCheck checks a script in the dialect its shebang names, so a `.sh`
 # file declaring Bash would pass Bash-only syntax that `sh` then fails on.
 # .pre-commit-config.yaml runs a copy on this repository;

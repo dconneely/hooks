@@ -98,7 +98,7 @@ List `format-markdown` first, so `lint-markdown` checks what it wrote:
 
 ```yaml
 - repo: https://github.com/dconneely/hooks
-  rev: <commit> # frozen: v0.2.0
+  rev: <commit> # frozen: v0.3.0
   hooks:
     - id: format-markdown
     - id: lint-markdown
@@ -119,6 +119,35 @@ Exceptions:
 An editor doesn't see this config. For VS Code's markdownlint extension, copy the rules from
 `config/.markdownlint-cli2.jsonc` into its `markdownlint.config` setting.
 
+## lint-commit-msg
+
+Checks the commit message with commitlint and its Conventional Commits rules
+(`@commitlint/config-conventional`), unchanged, with the config in `config/`. Among them:
+
+- the first line is `type: subject` or `type(scope): subject`, with a lower-case type from `build`,
+  `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style` and `test`;
+- the subject isn't in sentence case, start case, Pascal case or upper case, so `Add a thing` fails;
+- the header and each body line are up to 100 characters.
+
+A missing blank line before the body or footer is reported as a warning and passes. Git's own merge
+messages pass. A repository's commitlint config is ignored, so every repository applies the same
+rules.
+
+The hook runs at the `commit-msg` stage, which `prek install` doesn't install unless the config asks
+for it:
+
+```yaml
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/dconneely/hooks
+    rev: <commit> # frozen: v0.3.0
+    hooks:
+      - id: lint-commit-msg
+```
+
+prek installs commitlint as it does the Markdown tools, once per machine and release.
+
 ## sh-scripts-are-posix
 
 Fails a `.sh` file whose shebang names Bash. ShellCheck checks a script in the dialect its shebang
@@ -130,10 +159,11 @@ names, so it would pass Bash-only syntax that `sh` then fails on. Name a Bash sc
   commands, never the machine's own. CI runs it on Ubuntu, macOS and Windows. It takes under three
   minutes on Windows, where each run of the hook costs about three seconds under MSYS2, and much
   less elsewhere.
-- `sh tests/markdown.sh` and `sh tests/sh-scripts-are-posix.sh` run those hooks from the manifest
-  through `prek try-repo`, as a consumer does, from a scratch clone of the working tree. The first
-  also checks that the tool versions in `package.json` and in `.pre-commit-config.yaml`'s local
-  copies match, and that Prettier's width equals markdownlint's line length. CI runs them on Ubuntu.
-  The first takes about a minute the first time, while prek installs the tools.
+- `sh tests/markdown.sh`, `sh tests/lint-commit-msg.sh` and `sh tests/sh-scripts-are-posix.sh` run
+  those hooks from the manifest as a consumer does, from a scratch repository whose config pins a
+  scratch clone of the working tree. The first two also check that the tool versions in
+  `package.json` and in `.pre-commit-config.yaml`'s local copies match, and the first that
+  Prettier's width equals markdownlint's line length. CI runs them on Ubuntu. Each of the first two
+  takes about a minute and a half on Windows, mostly while prek installs the tools.
 
 Changes between releases are in `CHANGELOG.md`.

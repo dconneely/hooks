@@ -2,13 +2,16 @@
   "name": "hooks",
   "version": "0.0.0",
   "private": true,
-  "description": "prek and pre-commit install this repository as a Node.js package for the format-markdown and lint-markdown hooks. The tool versions are also in .pre-commit-config.yaml's local copies; tests/markdown.sh checks they match.",
+  "description": "prek and pre-commit install this repository as a Node.js package for the format-markdown, lint-markdown and lint-commit-msg hooks. The tool versions are also in .pre-commit-config.yaml's local copies; tests/markdown.sh and tests/lint-commit-msg.sh check they match.",
   "license": "MIT",
   "bin": {
     "format-markdown": "bin/format-markdown.js",
+    "lint-commit-msg": "bin/lint-commit-msg.js",
     "lint-markdown": "bin/lint-markdown.js"
   },
   "dependencies": {
+    "@commitlint/cli": "21.2.4",
+    "@commitlint/config-conventional": "21.2.4",
     "markdownlint-cli2": "0.24.2",
     "prettier": "3.10.1"
   }

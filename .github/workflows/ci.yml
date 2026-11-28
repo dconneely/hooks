@@ -60,4 +60,5 @@ jobs:
         run: |
           pipx install prek==0.5.10
           sh tests/markdown.sh
+          sh tests/lint-commit-msg.sh
           sh tests/sh-scripts-are-posix.sh
