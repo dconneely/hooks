@@ -1,11 +1,20 @@
 # hooks
 
-Hooks for prek and pre-commit, shared between repositories. MIT licence; see `LICENCE`.
+Hooks for prek and pre-commit, shared between repositories (tested with prek). MIT licence; see
+`LICENCE`.
+
+- [check-pii](#check-pii) (`check-pii`, `check-pii-msg`, `check-pii-files`, `check-pii-history`):
+  personal details in staged diffs, commit messages, files and history.
+- [format-markdown and lint-markdown](#format-markdown-and-lint-markdown): Markdown formatting with
+  Prettier and linting with markdownlint-cli2.
+- [lint-commit-msg](#lint-commit-msg): Conventional Commits checks with commitlint.
+- [sh-scripts-are-posix](#sh-scripts-are-posix): rejects `.sh` files that declare a Bash shebang.
 
 ## check-pii
 
-Fails when personal details are about to enter a repository. The details are derived at run time, so
-nothing personal is committed here or in the repositories that use it:
+Fails when personal details are about to enter a repository; use a dedicated scanner such as
+Gitleaks for secrets. The details are derived at run time, so nothing personal is committed here or
+in the repositories that use it:
 
 - anything shaped like an email address;
 - each word of Git's `user.name`;
@@ -18,12 +27,31 @@ nothing personal is committed here or in the repositories that use it:
   fewer than two levels below the root or under a home directory;
 - the entries in the machine-local patterns file.
 
-| Hook                | Stage        | Checks                                                      |
-| ------------------- | ------------ | ----------------------------------------------------------- |
-| `check-pii`         | `pre-commit` | the staged diff's added lines and new paths                 |
-| `check-pii-msg`     | `commit-msg` | the commit message                                          |
-| `check-pii-files`   | `manual`     | the whole content and paths of the files                    |
-| `check-pii-history` | `manual`     | every added line, new path and commit message on any branch |
+Names, usernames, hostnames, checkout paths and plain pattern entries match as case-insensitive
+substrings, so a handle or identifier containing a word of a name also matches.
+
+| Hook                | Stage        | Checks                                                                    |
+| ------------------- | ------------ | ------------------------------------------------------------------------- |
+| `check-pii`         | `pre-commit` | the staged diff's added lines and new paths                               |
+| `check-pii-msg`     | `commit-msg` | the commit message                                                        |
+| `check-pii-files`   | `manual`     | the whole content and paths of text files                                 |
+| `check-pii-history` | `manual`     | every added line, new path and commit message across all refs (no merges) |
+
+`check-pii-msg` runs at the `commit-msg` stage, which `prek install` skips unless
+`default_install_hook_types` includes it:
+
+```yaml
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/dconneely/hooks
+    rev: <commit> # frozen: v0.3.0
+    hooks:
+      - id: check-pii
+      - id: check-pii-msg
+      - id: check-pii-files
+      - id: check-pii-history
+```
 
 Run the manual hooks after adding a pattern, since earlier content was never checked against it, and
 before publishing a repository. Under MSYS2 on Windows, the history hook took 15 to 55 seconds on
@@ -48,7 +76,8 @@ notes.txt:2: mentions 'Jane' (from git user.name)
 per line; `#` lines and blank lines are ignored:
 
 - a plain line rejects a case-insensitive fixed string;
-- `regex:` and an extended regular expression rejects what it matches, ignoring case;
+- `regex:` and an extended regular expression rejects what it matches, ignoring case (an invalid
+  expression fails the hook rather than passing silently);
 - `!` and a fixed string allows it: each occurrence is removed, ignoring case, before any check
   runs, so the rest of the line is still checked. For example, a third party's handle that shares a
   word with your name.
@@ -58,8 +87,10 @@ per line; `#` lines and blank lines are ignored:
 Add these as the hook's `args`:
 
 - `--skip-line PATH:LINE` skips a line of file content matching the extended regular expression
-  `LINE`, in a file whose whole path matches `PATH`. It splits at the first `:` and can be repeated.
-  For example, a dotfiles repository's own Git identity:
+  `LINE`, in a file whose whole path matches `PATH`. It applies to file content in every mode, never
+  to paths or commit messages, splits at the first `:`, can be repeated, and fails closed if an
+  expression is invalid. Pass the same `args` to `check-pii-files` and `check-pii-history` so manual
+  runs apply the same skips. For example, a dotfiles repository's own Git identity:
 
   ```yaml
   - id: check-pii
@@ -95,8 +126,9 @@ markdownlint-cli2, each with the config in `config/`, so a repository needs no M
 its own:
 
 - Prettier wraps prose at 100 columns, with 2-space indents, and leaves code blocks alone.
-- markdownlint applies its default rules, with lines up to 100 columns (code blocks, tables and
-  headings exempt) and the same heading allowed under different parents.
+- markdownlint applies its default rules, with lines up to 100 columns in `stern` mode (code blocks,
+  tables, headings and single-word lines such as bare URLs exempt) and the same heading allowed
+  under different parents.
 
 List `format-markdown` first, so `lint-markdown` checks what it wrote:
 
@@ -108,9 +140,10 @@ List `format-markdown` first, so `lint-markdown` checks what it wrote:
     - id: lint-markdown
 ```
 
-prek installs both tools, at the versions `package.json` pins, once per machine and release, so no
-commit downloads them and concurrent runs don't race to install them, as they do with `npx`. The
-first run takes about 40 seconds on Windows, later runs under two.
+prek installs this repository as a Node.js package with both tools at the versions `package.json`
+pins, once per machine and release, so no commit downloads them and concurrent runs don't race to
+install them, as they do with `npx`. The first run takes about 40 seconds on Windows, later runs
+under two.
 
 Exceptions:
 
@@ -156,6 +189,13 @@ prek installs commitlint as it does the Markdown tools, once per machine and rel
 
 Fails a `.sh` file whose shebang names Bash. ShellCheck checks a script in the dialect its shebang
 names, so it would pass Bash-only syntax that `sh` then fails on. Name a Bash script `.bash`.
+
+```yaml
+- repo: https://github.com/dconneely/hooks
+  rev: <commit> # frozen: v0.3.0
+  hooks:
+    - id: sh-scripts-are-posix
+```
 
 ## Tests
 
