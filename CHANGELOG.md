@@ -3,6 +3,14 @@
 Changes to the hooks, by release. Versions follow [Semantic Versioning](https://semver.org/); before
 1.0.0, a minor release can remove or change a hook.
 
+## 0.3.0 - 2026-11-28
+
+### Added
+
+- `lint-commit-msg`: commitlint 21.2.4 on the commit message, with `@commitlint/config-conventional`
+  21.2.4 unchanged. A repository's own commitlint config is ignored. It runs at the `commit-msg`
+  stage, so the repository's config needs `default_install_hook_types: [pre-commit, commit-msg]`.
+
 ## 0.2.1 - 2026-11-27
 
 ### Changed
