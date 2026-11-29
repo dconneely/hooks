@@ -217,6 +217,12 @@ check "check-pii diff: a skip's path ERE is anchored" [ "$r" = failed ]
 stage_only notes.txt "fix: tidy"
 if piidiff --skip-line 'notes.txt:[unclosed'; then r=passed; else r=failed; fi
 check "check-pii diff: an invalid --skip-line ERE fails closed" [ "$r" = failed ]
+# even when no staged file matches its path
+stage_only other.txt "fix: tidy"
+if piidiff --skip-line 'notes.txt:[unclosed'; then r=passed; else r=failed; fi
+check "check-pii diff: an invalid LINE ERE fails closed with no matching path" [ "$r" = failed ]
+if piidiff --skip-line '(unclosed:x'; then r=passed; else r=failed; fi
+check "check-pii diff: an invalid PATH ERE fails closed" [ "$r" = failed ]
 
 # A decision record's decision-makers line is a built-in skip...
 stage_only docs/decisions/0002-a-choice.md "---

@@ -113,6 +113,10 @@ function load_skips(   line, i) {
         nskips++
         skip_path[nskips] = "^(" substr(line, 1, i - 1) ")$"
         skip_line[nskips] = substr(line, i + 1)
+        # Matching once here makes awk compile both EREs, so an invalid one
+        # fails the run even when no file matches its path; emit_line alone
+        # compiles skip_line only once a path matches.
+        checked += ("" ~ skip_path[nskips]) + ("" ~ skip_line[nskips])
     }
 }
 function emit(loc, line) {

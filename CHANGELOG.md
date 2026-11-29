@@ -3,6 +3,14 @@
 Changes to the hooks, by release. Versions follow [Semantic Versioning](https://semver.org/); before
 1.0.0, a minor release can remove or change a hook.
 
+## Unreleased
+
+### Fixed
+
+- `check-pii` and its other modes fail on an invalid `--skip-line` expression even when no checked
+  file's path matches it. Before, the line expression was compiled only once a path matched, so a
+  commit touching no such file passed.
+
 ## 0.3.0 - 2026-11-28
 
 ### Added
