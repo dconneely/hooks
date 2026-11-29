@@ -38,10 +38,12 @@ substrings, so a handle or identifier containing a word of a name also matches.
 | `check-pii-history` | `manual`     | every added line, new path and commit message across all refs (no merges) |
 
 `check-pii-msg` runs at the `commit-msg` stage, which `prek install` skips unless
-`default_install_hook_types` includes it:
+`default_install_hook_types` includes it. `default_stages` then keeps every hook that names no stage
+out of `commit-msg`, where it would run a second time:
 
 ```yaml
 default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
 
 repos:
   - repo: https://github.com/dconneely/hooks
@@ -171,10 +173,11 @@ messages pass. A repository's commitlint config is ignored, so every repository 
 rules.
 
 The hook runs at the `commit-msg` stage, which `prek install` doesn't install unless the config asks
-for it:
+for it. As with `check-pii-msg`, `default_stages` keeps the other hooks out of that stage:
 
 ```yaml
 default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
 
 repos:
   - repo: https://github.com/dconneely/hooks
