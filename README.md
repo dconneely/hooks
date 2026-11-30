@@ -99,8 +99,9 @@ Add these as the hook's `args`:
     args: [--skip-line, 'git/config:^[[:blank:]]*(name|email)[[:blank:]]*=']
   ```
 
-  Two skips are built in: a `repo:` line in `.pre-commit-config.yaml` holding only an https URL
-  without `@`, and a `decision-makers:` line in `docs/decisions/*.md`.
+  Three skips are built in: a `repo:` line in `.pre-commit-config.yaml` holding only an https URL
+  without `@`, a `decision-makers:` line in `docs/decisions/*.md`, and a row of the decisions index
+  in `docs/decisions/README.md` (a line starting `| [ADR-NNNN]`).
 
   Keep `"` out of an argument. On Windows, prek passes the arguments through a command line where
   `"` ends a quoted section, so the arguments after it run together (verified with prek 0.5.10). To

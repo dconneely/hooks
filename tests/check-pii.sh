@@ -239,6 +239,19 @@ stage_only docs/decisions/0002-a-choice.md "Jane Example decided this."
 if piidiff; then r=passed; else r=failed; fi
 check "check-pii diff: the rest of a decision record is checked" [ "$r" = failed ]
 
+# A row of the decisions index is a built-in skip...
+stage_only docs/decisions/README.md "| [ADR-0002](0002-a-choice.md) | 2026-11-30 | Jane Example | A choice | - |"
+check "check-pii diff: a decisions index row passes" piidiff
+
+# ...which --no-default-skips turns off
+if piidiff --no-default-skips; then r=passed; else r=failed; fi
+check "check-pii diff: --no-default-skips checks a decisions index row" [ "$r" = failed ]
+
+# ...but the rest of the index is checked
+stage_only docs/decisions/README.md "Jane Example keeps this index."
+if piidiff; then r=passed; else r=failed; fi
+check "check-pii diff: the rest of the decisions index is checked" [ "$r" = failed ]
+
 # and the line is checked anywhere else
 stage_only notes.md "decision-makers: Jane Example"
 if piidiff; then r=passed; else r=failed; fi

@@ -3,6 +3,14 @@
 Changes to the hooks, by release. Versions follow [Semantic Versioning](https://semver.org/); before
 1.0.0, a minor release can remove or change a hook.
 
+## Unreleased
+
+### Added
+
+- `check-pii` skips a row of doc-kit's decisions index in `docs/decisions/README.md` (a line
+  starting `| [ADR-NNNN]`) by default, as it already skips a decision record's `decision-makers:`
+  line. `--no-default-skips` turns it off.
+
 ## 0.3.1 - 2026-11-29
 
 ### Fixed

@@ -92,12 +92,16 @@ export CHECK_PII_LOC CHECK_PII_TEXT CHECK_PII_SKIPS CHECK_PII_ALLOW
 # in .pre-commit-config.yaml holding nothing but an https URL without `@`
 # (every consumer pins this repository, and a third party's handle can share
 # a word with the committer's name), so a comment or credentials on the line
-# are still checked; and doc-kit's `decision-makers:` front matter. Bracket
-# classes, not `\t`: awk reads these from a file, where `\t` support varies.
+# are still checked; doc-kit's `decision-makers:` front matter; and a row of
+# doc-kit's generated decisions index, which is built from records checked in
+# full (its in-force table's decision-makers column repeats that line).
+# Bracket classes, not `\t`: awk reads these from a file, where `\t` support
+# varies.
 if [ "$default_skips" -eq 1 ]; then
     cat >> "$CHECK_PII_SKIPS" << 'EOF'
 \.pre-commit-config\.yaml:^[[:blank:]]*(-[[:blank:]]+)?repo:[[:blank:]]*https://[^[:blank:]@]+[[:blank:]]*$
 docs/decisions/[^/]+\.md:^decision-makers:
+docs/decisions/README\.md:^[|][[:blank:]]*\[ADR-[0-9]{4}\]
 EOF
 fi
 printf '%s' "$skips" >> "$CHECK_PII_SKIPS"
