@@ -3,7 +3,7 @@
 Changes to the hooks, by release. Versions follow [Semantic Versioning](https://semver.org/); before
 1.0.0, a minor release can remove or change a hook.
 
-## Unreleased
+## 0.4.0 - 2026-11-30
 
 ### Added
 
