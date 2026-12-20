@@ -3,6 +3,13 @@
 Changes to the hooks, by release. Versions follow [Semantic Versioning](https://semver.org/); before
 1.0.0, a minor release can remove or change a hook.
 
+## Unreleased
+
+### Changed
+
+- `format-markdown` uses Prettier 3.10.2, and `lint-commit-msg` commitlint 21.3.0 with
+  `@commitlint/config-conventional` 21.3.0.
+
 ## 0.4.0 - 2026-11-30
 
 ### Added

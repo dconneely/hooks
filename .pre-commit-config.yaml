@@ -78,14 +78,14 @@ repos:
         name: format-markdown (Prettier)
         language: node
         entry: node bin/format-markdown.js
-        additional_dependencies: [prettier@3.10.1, markdownlint-cli2@0.24.2]
+        additional_dependencies: [prettier@3.10.2, markdownlint-cli2@0.24.2]
         types: [markdown]
 
       - id: lint-markdown
         name: lint-markdown (markdownlint-cli2)
         language: node
         entry: node bin/lint-markdown.js
-        additional_dependencies: [prettier@3.10.1, markdownlint-cli2@0.24.2]
+        additional_dependencies: [prettier@3.10.2, markdownlint-cli2@0.24.2]
         types: [markdown]
 
       # The manifest's sh-scripts-are-posix, as a local hook for the same
@@ -150,5 +150,5 @@ repos:
         name: lint-commit-msg (commitlint)
         language: node
         entry: node bin/lint-commit-msg.js
-        additional_dependencies: ['@commitlint/cli@21.2.4', '@commitlint/config-conventional@21.2.4']
+        additional_dependencies: ['@commitlint/cli@21.3.0', '@commitlint/config-conventional@21.3.0']
         stages: [commit-msg]
