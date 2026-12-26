@@ -50,7 +50,7 @@ default_stages: [pre-commit]
 
 repos:
   - repo: https://github.com/dconneely/hooks
-    rev: <commit> # frozen: v0.5.0
+    rev: <commit> # frozen: v0.6.0
     hooks:
       - id: check-pii
       - id: check-pii-msg
@@ -145,7 +145,7 @@ List `format-markdown` first, so `lint-markdown` checks what it wrote:
 
 ```yaml
 - repo: https://github.com/dconneely/hooks
-  rev: <commit> # frozen: v0.5.0
+  rev: <commit> # frozen: v0.6.0
   hooks:
     - id: format-markdown
     - id: lint-markdown
@@ -190,7 +190,7 @@ default_stages: [pre-commit]
 
 repos:
   - repo: https://github.com/dconneely/hooks
-    rev: <commit> # frozen: v0.5.0
+    rev: <commit> # frozen: v0.6.0
     hooks:
       - id: lint-commit-msg
 ```
@@ -204,7 +204,7 @@ names, so it would pass Bash-only syntax that `sh` then fails on. Name a Bash sc
 
 ```yaml
 - repo: https://github.com/dconneely/hooks
-  rev: <commit> # frozen: v0.5.0
+  rev: <commit> # frozen: v0.6.0
   hooks:
     - id: sh-scripts-are-posix
 ```
@@ -225,7 +225,7 @@ fails its hook.
 
 ```yaml
 - repo: https://github.com/dconneely/hooks
-  rev: <commit> # frozen: v0.5.0
+  rev: <commit> # frozen: v0.6.0
   hooks:
     - id: check-links
     - id: gitleaks
