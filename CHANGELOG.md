@@ -3,6 +3,14 @@
 Changes to the hooks, by release. Versions follow [Semantic Versioning](https://semver.org/); before
 1.0.0, a minor release can remove or change a hook.
 
+## Unreleased
+
+### Added
+
+- `check-links` (lychee, by hand), `gitleaks`, `gitleaks-history` (by hand) and `actionlint`. Each
+  runs the program installed on the machine, so a repository no longer needs its own copy of the
+  definition, or a lychee pin, which Dependabot can't read.
+
 ## 0.5.0 - 2026-12-26
 
 ### Changed

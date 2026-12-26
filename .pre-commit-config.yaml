@@ -60,13 +60,32 @@ repos:
         pass_filenames: false
         files: ^(\.pre-commit-hooks\.yaml|\.pre-commit-config\.yaml|tests/(sh-scripts-are-posix|common)\.sh)$
 
+      - id: installed-tools-tests
+        name: check-links, Gitleaks and actionlint hook tests
+        language: system
+        entry: sh tests/installed-tools.sh
+        pass_filenames: false
+        files: ^(\.pre-commit-hooks\.yaml|\.pre-commit-config\.yaml|tests/(installed-tools|common)\.sh)$
+
+      # The manifest's actionlint, check-links and Gitleaks hooks, as local
+      # hooks for the same reason as the Markdown hooks below;
+      # tests/installed-tools.sh checks they match
       - id: actionlint
         name: actionlint (GitHub Actions workflows)
-        description: checks the workflows, including ShellCheck on each
-          `run:` step.
         language: system
         entry: actionlint
         files: ^\.github/workflows/[^/]+\.ya?ml$
+
+      - id: check-links
+        name: check-links (lychee)
+        language: system
+        entry: lychee
+        args: [--no-progress, --method, get, --max-concurrency, '4']
+        types: [text]
+        # The tests' addresses are made up
+        exclude: ^tests/
+        require_serial: true
+        stages: [manual]
 
       # The manifest's Markdown hooks, as local hooks running this checkout's
       # scripts: prek can't take this repository's own manifest. A local hook
@@ -103,6 +122,15 @@ repos:
         language: system
         entry: gitleaks git --pre-commit --staged --redact -v
         pass_filenames: false
+        stages: [pre-commit]
+
+      - id: gitleaks-history
+        name: Gitleaks (secret scanning, whole history)
+        language: system
+        entry: gitleaks git --redact -v
+        pass_filenames: false
+        always_run: true
+        stages: [manual]
 
       - id: check-pii
         name: check-pii (personal details)

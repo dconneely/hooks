@@ -78,3 +78,47 @@
   language: pygrep
   entry: '^#!.*\bbash\b'
   files: \.sh$
+
+# The hooks from here on run a program that must already be on PATH, so each
+# machine's package manager decides its version. .pre-commit-config.yaml runs
+# copies on this repository; tests/installed-tools.sh checks they match.
+
+# By hand only: external sites fail for reasons unrelated to a commit.
+# `--method get`, not the default HEAD, which some sites answer with an
+# error. The options are args so that a consumer can replace them.
+- id: check-links
+  name: check-links (lychee)
+  description: checks the links in the files prek passes, with the lychee on
+    PATH. Run by hand.
+  language: system
+  entry: lychee
+  args: [--no-progress, --method, get, --max-concurrency, '4']
+  types: [text]
+  require_serial: true
+  stages: [manual]
+
+- id: gitleaks
+  name: Gitleaks (secret scanning)
+  description: scans the staged changes for secrets, with the Gitleaks on
+    PATH.
+  language: system
+  entry: gitleaks git --pre-commit --staged --redact -v
+  pass_filenames: false
+  stages: [pre-commit]
+
+- id: gitleaks-history
+  name: Gitleaks (secret scanning, whole history)
+  description: scans every commit for secrets. Run by hand before publishing.
+  language: system
+  entry: gitleaks git --redact -v
+  pass_filenames: false
+  always_run: true
+  stages: [manual]
+
+- id: actionlint
+  name: actionlint (GitHub Actions workflows)
+  description: checks the workflows, with the actionlint on PATH, including
+    each `run:` step where ShellCheck is on PATH.
+  language: system
+  entry: actionlint
+  files: ^\.github/workflows/[^/]+\.ya?ml$

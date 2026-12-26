@@ -62,3 +62,4 @@ jobs:
           sh tests/markdown.sh
           sh tests/lint-commit-msg.sh
           sh tests/sh-scripts-are-posix.sh
+          sh tests/installed-tools.sh

@@ -9,12 +9,15 @@ Hooks for prek and pre-commit, shared between repositories (tested with prek). M
   Prettier and linting with markdownlint-cli2.
 - [lint-commit-msg](#lint-commit-msg): Conventional Commits checks with commitlint.
 - [sh-scripts-are-posix](#sh-scripts-are-posix): rejects `.sh` files that declare a Bash shebang.
+- [check-links, gitleaks and actionlint](#check-links-gitleaks-and-actionlint) (`check-links`,
+  `gitleaks`, `gitleaks-history`, `actionlint`): links, secrets and GitHub Actions workflows,
+  checked with programs already on the machine.
 
 ## check-pii
 
-Fails when personal details are about to enter a repository; use a dedicated scanner such as
-Gitleaks for secrets. The details are derived at run time, so nothing personal is committed here or
-in the repositories that use it:
+Fails when personal details are about to enter a repository; use
+[gitleaks](#check-links-gitleaks-and-actionlint) for secrets. The details are derived at run time,
+so nothing personal is committed here or in the repositories that use it:
 
 - anything shaped like an email address;
 - each word of Git's `user.name`;
@@ -206,12 +209,53 @@ names, so it would pass Bash-only syntax that `sh` then fails on. Name a Bash sc
     - id: sh-scripts-are-posix
 ```
 
+## check-links, gitleaks and actionlint
+
+These run a program that must already be on `PATH`, at whatever version the machine has: install
+[lychee](https://github.com/lycheeverse/lychee), [Gitleaks](https://github.com/gitleaks/gitleaks)
+and [actionlint](https://github.com/rhysd/actionlint) with a package manager. A missing program
+fails its hook.
+
+| Hook               | Stage        | Checks                                                                        |
+| ------------------ | ------------ | ----------------------------------------------------------------------------- |
+| `check-links`      | `manual`     | the links in text files                                                       |
+| `gitleaks`         | `pre-commit` | the staged changes, for secrets                                               |
+| `gitleaks-history` | `manual`     | every commit, for secrets                                                     |
+| `actionlint`       | `pre-commit` | `.github/workflows/`, and its `run:` steps where ShellCheck is also on `PATH` |
+
+```yaml
+- repo: https://github.com/dconneely/hooks
+  rev: <commit> # frozen: v0.5.0
+  hooks:
+    - id: check-links
+    - id: gitleaks
+    - id: gitleaks-history
+    - id: actionlint
+```
+
+`actionlint` names no stage, so it also needs `default_stages: [pre-commit]` where the `commit-msg`
+hooks are installed. Run the manual hooks with:
+
+```sh
+prek run --stage manual check-links --all-files
+prek run --stage manual gitleaks-history
+```
+
+`check-links` runs by hand because a site can fail for reasons unrelated to a commit. It asks with
+GET, since some sites answer lychee's default HEAD with an error, and opens at most four connections
+at once. A hook's `args` replace all of these, so repeat the ones to keep. lychee reads a
+repository's `lychee.toml`, and Gitleaks its `.gitleaks.toml`.
+
+A CI job that runs the hooks has to install these programs first, or skip the hooks with `SKIP`.
+
 ## Tests
 
 - `sh tests/check-pii.sh` runs check-pii in a scratch repository with a made-up identity and stubbed
   commands, never the machine's own. CI runs it on Ubuntu, macOS and Windows. It takes under three
   minutes on Windows, where each run of the hook costs about three seconds under MSYS2, and much
   less elsewhere.
+- `sh tests/installed-tools.sh` runs check-links, gitleaks, gitleaks-history and actionlint the same
+  way as the suites below, with stubs in place of the programs. CI runs it on Ubuntu.
 - `sh tests/markdown.sh`, `sh tests/lint-commit-msg.sh` and `sh tests/sh-scripts-are-posix.sh` run
   those hooks from the manifest as a consumer does, from a scratch repository whose config pins a
   scratch clone of the working tree. The first two also check that the tool versions in
