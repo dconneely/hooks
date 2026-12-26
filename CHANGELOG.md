@@ -3,6 +3,12 @@
 Changes to the hooks, by release. Versions follow [Semantic Versioning](https://semver.org/); before
 1.0.0, a minor release can remove or change a hook.
 
+## Unreleased
+
+### Changed
+
+- `format-markdown` uses Prettier 3.10.3, and `lint-markdown` markdownlint-cli2 0.25.0.
+
 ## 0.4.1 - 2026-12-20
 
 ### Changed
