@@ -107,7 +107,12 @@ Add these as the hook's `args`:
   `"` ends a quoted section, so the arguments after it run together (verified with prek 0.5.10). To
   match the end of a word, use `([^a-z-]|$)` rather than a bracket expression holding `"`.
 
-- `--no-default-skips` turns off the built-in skips.
+  Two GitHub addresses are also allowed, because their owner's handle can contain a word of your
+  name and they tell a reader nothing new: this repository's, and the checked repository's own, from
+  its `origin` remote. Each counts as `OWNER/REPO` by itself or in a `github.com` URL, not inside a
+  file path, and the rest of the line is still checked.
+
+- `--no-default-skips` turns off the built-in skips and the allowed addresses.
 - `--no-history-names` stops checking the names from the history.
 
 ### In CI

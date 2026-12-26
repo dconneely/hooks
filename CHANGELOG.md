@@ -9,6 +9,13 @@ Changes to the hooks, by release. Versions follow [Semantic Versioning](https://
 
 - `format-markdown` uses Prettier 3.10.3, and `lint-markdown` markdownlint-cli2 0.25.0.
 
+### Added
+
+- `check-pii` allows two GitHub addresses by default, as `OWNER/REPO` or in a `github.com` URL: this
+  repository's, and the checked repository's own, from its `origin` remote. A `!` entry in the
+  patterns file or a `--skip-line` for either is no longer needed. `--no-default-skips` turns both
+  off.
+
 ## 0.4.1 - 2026-12-20
 
 ### Changed

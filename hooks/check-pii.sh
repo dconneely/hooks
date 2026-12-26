@@ -19,7 +19,8 @@
 #                          whole path matches the ERE PATH (split at the
 #                          first `:`); repeatable. Applies to file content in
 #                          every mode, never to paths or messages.
-#   --no-default-skips     drop the built-in skips (see default_skips below)
+#   --no-default-skips     drop the built-in skips and allowed addresses (see
+#                          default_skips and allowed_addresses below)
 #   --no-history-names     don't check the names of the repository's
 #                          committers
 #
@@ -82,11 +83,13 @@ CHECK_PII_LOC="$work/loc"
 CHECK_PII_TEXT="$work/text"
 CHECK_PII_SKIPS="$work/skips"
 CHECK_PII_ALLOW="$work/allow"
-export CHECK_PII_LOC CHECK_PII_TEXT CHECK_PII_SKIPS CHECK_PII_ALLOW
+CHECK_PII_ADDRESSES="$work/addresses"
+export CHECK_PII_LOC CHECK_PII_TEXT CHECK_PII_SKIPS CHECK_PII_ALLOW CHECK_PII_ADDRESSES
 : > "$CHECK_PII_LOC"
 : > "$CHECK_PII_TEXT"
 : > "$CHECK_PII_SKIPS"
 : > "$CHECK_PII_ALLOW"
+: > "$CHECK_PII_ADDRESSES"
 
 # default_skips: structural lines every consumer needs. A hook's `repo:` URL
 # in .pre-commit-config.yaml holding nothing but an https URL without `@`
@@ -105,6 +108,30 @@ docs/decisions/README\.md:^[|][[:blank:]]*\[ADR-[0-9]{4}\]
 EOF
 fi
 printf '%s' "$skips" >> "$CHECK_PII_SKIPS"
+
+# allowed_addresses: two GitHub addresses whose owner's handle can contain a
+# word of the committer's name, and which tell a reader nothing new: this
+# hook's own, which consumers' documentation names, and the checked
+# repository's, from its origin remote.
+if [ "$default_skips" -eq 1 ]; then
+    echo "dconneely/hooks" >> "$CHECK_PII_ADDRESSES"
+    # Kept apart so that these patterns are not email-shaped themselves
+    at="@"
+    origin=$(git remote get-url origin 2> /dev/null || true)
+    origin=${origin%/}
+    origin=${origin%.git}
+    case "$origin" in
+        https://github.com/* | https://*"$at"github.com/* | ssh://git"$at"github.com/*)
+            origin=${origin#*github.com/}
+            ;;
+        git"$at"github.com:*) origin=${origin#*:} ;;
+        *) origin="" ;;
+    esac
+    case "$origin" in
+        */*/* | /* | */ | *[!A-Za-z0-9._/-]*) ;;
+        */*) printf '%s\n' "$origin" >> "$CHECK_PII_ADDRESSES" ;;
+    esac
+fi
 
 # Shared by the record writers. The EREs come from a file and the paths
 # from ENVIRON, never from `awk -v`, which would treat their backslashes as
@@ -270,17 +297,41 @@ if [ -n "$config_home" ] && [ -f "$pii_file" ] && [ -r "$pii_file" ]; then
     done < "$pii_file"
 fi
 
-# Allow entries: remove each occurrence, ignoring case, so the rest of the
-# line is still checked. Findings still show the line as written.
+# Allowed addresses and allow entries: remove each occurrence, ignoring case,
+# so the rest of the line is still checked. Findings still show the line as
+# written. An address counts only by itself or in a github.com URL: after a
+# slash it can be the end of a checkout path, which (g) must still see, and
+# before a name character it is another repository's.
 check_file=$CHECK_PII_TEXT
-if [ -s "$CHECK_PII_ALLOW" ]; then
+if [ -s "$CHECK_PII_ALLOW" ] || [ -s "$CHECK_PII_ADDRESSES" ]; then
     check_file="$work/checked"
     awk '
+        function strip_address(s, ere,   out, ls, end, before, after) {
+            out = ""
+            while (match(ls = tolower(s), ere)) {
+                end = RSTART + RLENGTH
+                before = substr(out substr(s, 1, RSTART - 1), length(out) + RSTART - 1, 1)
+                after = substr(ls, end)
+                if (before ~ /[A-Za-z0-9_.@\/\\-]/ ||
+                    (after ~ /^([a-z0-9_-]|[.][a-z0-9])/ && after !~ /^[.]git([^a-z0-9_-]|$)/))
+                    out = out substr(s, 1, end - 1)
+                else
+                    out = out substr(s, 1, RSTART - 1) " "
+                s = substr(s, end)
+            }
+            return out s
+        }
         BEGIN {
+            while ((getline a < ENVIRON["CHECK_PII_ADDRESSES"]) > 0) {
+                a = tolower(a)
+                gsub(/[.]/, "[.]", a)
+                address[++m] = "(https?://(www[.])?)?(github[.]com/)?" a
+            }
             while ((getline a < ENVIRON["CHECK_PII_ALLOW"]) > 0) allow[++n] = tolower(a)
         }
         {
             s = $0
+            for (k = 1; k <= m; k++) s = strip_address(s, address[k])
             for (k = 1; k <= n; k++) {
                 out = ""; ls = tolower(s); len = length(allow[k])
                 while ((p = index(ls, allow[k])) > 0) {

@@ -126,6 +126,51 @@ check "check-pii patterns: an allowed string passes (any case)" \
 if pii_new "github.com/JaneExampleson/linter, by Jane"; then r=passed; else r=failed; fi
 check "check-pii patterns: the rest of a line with an allowed string is checked" [ "$r" = failed ]
 
+# Two GitHub addresses are allowed: this hook's own, and that of the origin
+# remote. The first is tested with an identity its owner's handle contains.
+address_repo="$tmp/address-repo"
+git init -q "$address_repo"
+git -C "$address_repo" config user.name "Jane Example"
+git -C "$address_repo" remote add origin https://github.com/JaneExampleson/my.tool.git
+pii_address() { # pii_address <line> [option]...
+    printf '%s\n' "$1" > "$tmp/msg.txt"
+    shift
+    (cd "$address_repo" && XDG_CONFIG_HOME="$tmp/empty-xdg" PATH="$tmp/hoststub:$PATH" \
+        USERPROFILE=/x/tester sh "$repo_dir/hooks/check-pii.sh" --commit-msg "$@" "$tmp/msg.txt" 2>/dev/null)
+}
+for line in "npx skills add JaneExampleson/my.tool -g" \
+    "see https://github.com/janeexampleson/my.tool/blob/main/README.md" \
+    "clone https://github.com/JaneExampleson/my.tool.git" \
+    "JaneExampleson/my.tool, JaneExampleson/my.tool."; do
+    check "check-pii address: origin's address passes: $line" pii_address "$line"
+done
+for line in "see github.com/JaneExampleson" \
+    "see https://github.com/JaneExampleson/my.tool-private" \
+    "see https://github.com/JaneExampleson/my.tool.private" \
+    "see https://github.com/JaneExampleson/myxtool" \
+    "JaneExampleson/my.tool, by Jane" \
+    "in /d/github.com/JaneExampleson/my.tool/src" \
+    "in D:/github.com/JaneExampleson/my.tool"; do
+    if pii_address "$line"; then r=passed; else r=failed; fi
+    check "check-pii address: anything else fails: $line" [ "$r" = failed ]
+done
+if pii_address "JaneExampleson/my.tool" --no-default-skips; then r=passed; else r=failed; fi
+check "check-pii address: --no-default-skips turns it off" [ "$r" = failed ]
+for url in "git${at}github.com:JaneExampleson/my.tool.git" "ssh://git${at}github.com/JaneExampleson/my.tool" \
+    "https://token${at}github.com/JaneExampleson/my.tool"; do
+    git -C "$address_repo" remote set-url origin "$url"
+    check "check-pii address: origin as $(echo "$url" | cut -c1-9)... is read" pii_address "JaneExampleson/my.tool"
+done
+git -C "$address_repo" remote set-url origin https://git.invalid/JaneExampleson/my.tool.git
+if pii_address "JaneExampleson/my.tool"; then r=passed; else r=failed; fi
+check "check-pii address: an origin elsewhere is not allowed" [ "$r" = failed ]
+hook_owner=$(sed -n 's/^ *echo "\([a-z]*\)\/hooks" .*/\1/p' "$repo_dir/hooks/check-pii.sh")
+git -C "$address_repo" config user.name "$hook_owner Example"
+check "check-pii address: the hook's own address passes" \
+    pii_address "pins https://github.com/$hook_owner/hooks"
+if pii_address "by $hook_owner"; then r=passed; else r=failed; fi
+check "check-pii address: the hook owner's handle alone fails" [ "$r" = failed ]
+
 # Options come before the message file, as prek passes a hook's args
 printf '%s\n' "fix: tidy the installer" > "$tmp/msg.txt"
 check "check-pii msg: options before the message file" \
