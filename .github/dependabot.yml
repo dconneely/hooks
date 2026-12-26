@@ -1,8 +1,9 @@
 # Keeps the workflow's actions and the Node.js hooks' tools up to date.
 # Dependabot understands SHA pins with a version comment
 # (`@<sha> # v7.0.1`) and updates both, so its pull requests keep every
-# action pinned to a full commit SHA. It doesn't read the hook pins in
-# .pre-commit-config.yaml (`prek autoupdate --freeze` updates those).
+# action pinned to a full commit SHA. The hook pins in
+# .pre-commit-config.yaml are updated by hand with
+# `prek autoupdate --freeze`.
 version: 2
 updates:
   - package-ecosystem: github-actions
